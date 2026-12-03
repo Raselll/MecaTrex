@@ -70,5 +70,11 @@ export async function login(formData: FormData) {
     );
   }
 
+  if (!next || next === "/account") {
+    const { data: workspaces } = await supabase.rpc("bw_team_action", { action: "workspaces", payload: {} });
+    const { data: { user } } = await supabase.auth.getUser();
+    const { data: profile } = user ? await supabase.from("profiles").select("account_type").eq("id",user.id).maybeSingle() : { data: null };
+    if (profile?.account_type === "client" && ((Array.isArray(workspaces) && workspaces.length > 0) || user?.user_metadata?.employee_workspace === true)) redirect("/team");
+  }
   redirect(safeNextPath(next));
 }
