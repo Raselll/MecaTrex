@@ -566,10 +566,9 @@ export default function ProviderCalendar({
           </p>
           {bookings
             .filter((booking) => booking.status === "confirmed" &&
-              new Date(booking.starts_at).getTime() >= nowMs - 48 * 60 * 60_000 &&
+              
               new Date(booking.starts_at).getTime() < nowMs + 7 * 24 * 60 * 60_000)
-            .sort((a,b) => a.starts_at.localeCompare(b.starts_at))
-            .slice(0, 15)
+            .sort((a,b) => b.starts_at.localeCompare(a.starts_at))
             .map((booking) => (
               <div key={booking.id} className="mt-4 rounded-xl border border-[#E1E8F1] p-3">
                 <p className="text-[12px] font-extrabold text-[#101828]">
