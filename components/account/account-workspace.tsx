@@ -77,12 +77,16 @@ export default function AccountWorkspace({
   // Keep the server and client initial state consistent, then read the URL
   // only after hydration to prevent mismatches.
   useEffect(() => {
-    if (kind !== "client") return;
     const params = new URLSearchParams(window.location.search);
+    if (kind === "provider" && approved) {
+      if (params.get("view") === "calendar") setView("calendar");
+      if (params.get("view") === "business") setView("business");
+    }
+    if (kind !== "client") return;
     if (params.get("view") === "appointments" || params.has("booked")) {
       setView("appointments");
     }
-  }, [kind]);
+  }, [kind, approved]);
 
   const sections: Section[] = kind === "client"
     ? ["overview", "appointments", "finances"]
