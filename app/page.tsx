@@ -2053,7 +2053,7 @@ export default function Home() {
               <a href="/garages#garage-results">Find a garage</a>
               <a href="#services">Services</a>
               <a href="#journey">How it works</a>
-              <a href="#garages">For businesses</a>
+              <a href="#business">For businesses</a>
             </nav>
             <div className="bw-nav-actions"><HomeAuthActions /></div>
             <details className="bw-mobile-nav">
@@ -2298,7 +2298,7 @@ export default function Home() {
           <GarageDashboardStory />
 
         {/* THE BUSINESS PROMISE */}
-        <section className="bw-business" style={{ background: "transparent" }} data-bw-reveal>
+        <section id="business" className="bw-business" style={{ background: "transparent" }} data-bw-reveal>
           <div className="bw-shell">
             <div className="bw-business-card">
               <div className="bw-business-copy">
