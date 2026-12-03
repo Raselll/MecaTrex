@@ -166,7 +166,7 @@ export default function AccountWorkspace({
                 </button>
               );
             })}
-          <Link href="/team" className="rounded-lg px-3 py-3 text-sm font-bold text-slate-600">Employee workspace ↗</Link>
+          <Link href="/team" title="Employee workspace" className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[10px] px-3 py-3 text-left text-[13px] font-bold text-[#475467] transition hover:bg-[#F2F5FA] hover:text-[#101828] lg:w-full"><span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-white/70 text-[17px]">♟</span><span className="min-w-0 whitespace-normal">Employee workspace</span></Link>
           </nav>
         </aside>
 
