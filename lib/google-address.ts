@@ -69,12 +69,11 @@ export async function verifyGoogleAddress(placeId: string, sessionToken = "") {
   const countryShort = findComponent(components, "country")?.shortText ?? "";
   const postalCode = findComponent(components, "postal_code")?.longText ?? "";
 
-  const isMontreal = normalize(locality) === "montreal";
   const isQuebec = normalize(provinceLong) === "quebec" || provinceShort.toUpperCase() === "QC";
   const isCanada = countryShort.toUpperCase() === "CA";
 
-  if (!isMontreal || !isQuebec || !isCanada) {
-    throw Error("Please select an address located in Montreal, Quebec.");
+  if (!isQuebec || !isCanada) {
+    throw Error("BandWhip is currently available only in Quebec, Canada. We hope to serve your region soon.");
   }
 
   const streetAddress =
@@ -82,11 +81,11 @@ export async function verifyGoogleAddress(placeId: string, sessionToken = "") {
     data.formattedAddress?.split(",")[0] ||
     "";
 
-  if (!streetNumber || !route || !postalCode || !data.formattedAddress) throw Error("Select a complete street address.");
+  if (!streetNumber || !route || !locality || !postalCode || !data.formattedAddress) throw Error("Select a complete street address.");
   return {
     placeId: data.id ?? placeId,
     streetAddress,
-    city: "Montreal",
+    city: locality,
     province: "Quebec",
     postalCode: postalCode.toUpperCase(),
     formattedAddress: data.formattedAddress ?? streetAddress,
