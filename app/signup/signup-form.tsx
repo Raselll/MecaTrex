@@ -135,7 +135,7 @@ export default function SignupForm({
   const [stepError, setStepError] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [accountType, setAccountType] = useState<AccountType>("client");
+  const [accountType, setAccountType] = useState<AccountType>(next === "/account?view=calendar&premium=1" || next === "/account?view=business" ? "provider" : "client");
   const [providerType, setProviderType] = useState<ProviderType>("garage");
 
   const [primaryPhone, setPrimaryPhone] = useState("");
