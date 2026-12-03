@@ -139,7 +139,8 @@ export async function signup(
 ): Promise<SignupActionState> {
   const intendedNext = value(formData, "next");
 
-  const safeNext =
+  const employeeSignup = intendedNext === "/team" && value(formData, "account_type") === "client";
+  const safeNext = employeeSignup ? "/team" :
     intendedNext.startsWith("/book/") &&
     !intendedNext.startsWith("//") &&
     !intendedNext.includes("\\")
@@ -338,6 +339,7 @@ export async function signup(
 
       data: {
         account_type: accountType,
+        employee_workspace: employeeSignup,
         provider_type:
           accountType === "provider" ? providerType : null,
 
