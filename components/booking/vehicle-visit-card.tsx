@@ -44,7 +44,7 @@ export default function VehicleVisitCard({ booking, mode }: Props) {
 
   const refresh = useCallback(async (includePhotos = true) => {
     const { data, error: queryError } = await supabase
-      .from("booking_visits").select("*").eq("booking_id", booking.id).maybeSingle();
+      .from("booking_visits").select("booking_id,garage_received_at,vehicle_ready_at,ready_email_sent_at,client_picked_up_at,pickup_not_received_at").eq("booking_id", booking.id).maybeSingle();
     if (queryError) {
       setError("Vehicle handoff is not ready in Supabase: " + queryError.message);
     } else {
