@@ -67,7 +67,7 @@ export default function GarageDashboardStory() {
           <span className="bw-eyebrow">FOR THE PEOPLE BEHIND THE GARAGE</span>
           <h2 id="bw-dashboard-heading">A clearer view of<br /><span>every appointment.</span></h2>
           <p>Less guesswork, more structure. Give your team a simple view of the week, manage unavailable time and keep bookings organized in one place.</p>
-          <Link href="/#business" className="bw-dashboard-story-link">Explore BandWhip for garages <span aria-hidden="true">↗</span></Link>
+          <Link href="/detailed-calendar" className="bw-dashboard-story-link">Explore the detailed calendar <span aria-hidden="true">↗</span></Link>
         </div>
         <div ref={scrollAnchorRef} className="bw-dashboard-perspective">
           <div ref={dashboardRef} className="bw-dashboard-window">
