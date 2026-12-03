@@ -47,7 +47,7 @@ export default async function LoginPage({
     }
 
     if (!isAdminLogin) {
-      redirect("/account");
+      redirect(next === "/account?view=calendar&premium=1" || next === "/account?view=business" ? next : "/account");
     }
 
     // If a customer or provider opens an admin-only link,
