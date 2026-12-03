@@ -1,6 +1,7 @@
 
 "use server";
 
+import { verifyGoogleAddress } from "@/lib/google-address";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createClient as createSupabaseAdmin } from "@supabase/supabase-js";
@@ -160,10 +161,10 @@ export async function signup(
   const legalConsent = value(formData, "legal_consent");
 
   const businessName = value(formData, "business_name");
-  const businessAddress = value(formData, "business_address");
-  const businessCity = value(formData, "business_city");
-  const businessProvince = value(formData, "business_province");
-  const businessPostalCode = value(
+  let businessAddress = value(formData, "business_address");
+  let businessCity = value(formData, "business_city");
+  let businessProvince = value(formData, "business_province");
+  let businessPostalCode = value(
     formData,
     "business_postal_code"
   ).toUpperCase();
@@ -191,12 +192,12 @@ export async function signup(
 
   const businessPlaceId = value(formData, "business_place_id");
 
-  const businessLatitude = optionalCoordinate(
+  let businessLatitude = optionalCoordinate(
     formData,
     "business_latitude"
   );
 
-  const businessLongitude = optionalCoordinate(
+  let businessLongitude = optionalCoordinate(
     formData,
     "business_longitude"
   );
@@ -252,10 +253,17 @@ export async function signup(
       return signupError("Complete all business information.");
     }
 
-    if (businessCity !== "Montreal" || businessProvince !== "Quebec") {
-      return signupError(
-        "BandWhip currently supports Montreal, Quebec."
-      );
+    if (!businessPlaceId) return signupError("Select a verified street address in Quebec from the Google suggestions.");
+    try {
+      const verified = await verifyGoogleAddress(businessPlaceId);
+      businessAddress = verified.streetAddress;
+      businessCity = verified.city;
+      businessProvince = verified.province;
+      businessPostalCode = verified.postalCode;
+      businessLatitude = verified.latitude;
+      businessLongitude = verified.longitude;
+    } catch (error) {
+      return signupError(error instanceof Error ? error.message : "Could not verify your address.");
     }
 
     if (!/^\d{10}$/.test(businessNEQ)) {
