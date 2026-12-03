@@ -1,3 +1,4 @@
+import TeamManagement from "@/components/account/team-management";
 import OfferPreferences from "@/components/account/offer-preferences";
 
 import Image from "next/image";
@@ -418,6 +419,7 @@ export default async function AccountPage({
 
           <AccountWorkspace
             kind="provider"
+            team={approved ? <TeamManagement providerId={provider.id} /> : undefined}
             userId={user.id}
             firstName={profile.first_name}
             approved={approved}
