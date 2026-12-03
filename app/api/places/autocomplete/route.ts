@@ -35,15 +35,6 @@ export async function GET(request: NextRequest) {
         includedRegionCodes: ["ca"],
         languageCode: "en",
         regionCode: "ca",
-        locationRestriction: {
-          circle: {
-            center: {
-              latitude: 45.5017,
-              longitude: -73.5673,
-            },
-            radius: 25000,
-          },
-        },
       }),
       cache: "no-store",
     }
