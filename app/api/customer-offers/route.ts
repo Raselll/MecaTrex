@@ -33,10 +33,15 @@ export async function GET(req:NextRequest){
  const db=await createClient();const {data:{user}}=await db.auth.getUser();const admin=createDispatchAdminClient();
  if(!user||!admin)return fail("Sign in first.",403);
  const providerId=req.nextUrl.searchParams.get("providerId");
- const {data:provider}=await admin.from("service_providers").select("id,status,is_removed,booking_suspended").eq("id",providerId).eq("owner_id",user.id).maybeSingle();
+ const {data:provider}=await admin.from("service_providers").select("id,provider_type,status,is_removed,booking_suspended").eq("id",providerId).eq("owner_id",user.id).maybeSingle();
  if(!provider||provider.status!=="approved"||provider.is_removed||provider.booking_suspended)return fail("Unauthorized provider.",403);
  const page=Math.min(10000,Math.max(0,Math.floor(Number(req.nextUrl.searchParams.get("page"))||0)));
  const {data,error}=await admin.from("customer_offer_preferences").select("client_id").eq("marketplace_enabled",true).order("client_id").range(page*50,page*50+49);
  if(error)return fail("Audience unavailable.",503);
- return NextResponse.json({recipients:(data??[]).map(row=>({id:row.client_id})),hasMore:data?.length===50},{headers:{"Cache-Control":"no-store"}});
+ const ids=(data??[]).map(row=>row.client_id);
+ if(!ids.length)return NextResponse.json({recipients:[],hasMore:false});
+ const history=provider.provider_type==="garage"?await admin.from("garage_bookings").select("client_id,booking_visits!inner(client_picked_up_at)").eq("provider_id",providerId).eq("status","confirmed").not("booking_visits.client_picked_up_at","is",null).in("client_id",ids):await admin.from("towing_requests").select("client_id").eq("towing_provider_id",providerId).eq("status","accepted").in("client_id",ids);
+ if(history.error)return fail("Unable to verify customer relationships.",503);
+ const previous=new Set((history.data??[]).map(row=>row.client_id));
+ return NextResponse.json({recipients:ids.filter(id=>!previous.has(id)).map(id=>({id})),hasMore:data?.length===50},{headers:{"Cache-Control":"no-store"}});
 }
