@@ -135,6 +135,7 @@ export default function SignupForm({
   const [stepError, setStepError] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [employeeNotice, setEmployeeNotice] = useState(false);
   const [accountType, setAccountType] = useState<AccountType>(next === "/account?view=calendar&premium=1" || next === "/account?view=business" ? "provider" : "client");
   const [providerType, setProviderType] = useState<ProviderType>("garage");
 
@@ -490,9 +491,10 @@ export default function SignupForm({
             {type === "client" ? "Client" : "Service provider"}
           </button>
         ))}
-        <Link href="/team?register=1" className="rounded-[12px] px-4 py-3 text-center text-[13px] font-bold text-[#667085] hover:bg-white">Employee</Link>
+        <button type="button" onClick={()=>setEmployeeNotice(true)} className="relative overflow-hidden rounded-[12px] px-2 py-4 text-center text-[13px] font-bold text-[#667085] hover:bg-white"><span className="absolute right-[-25px] top-[10px] w-[104px] rotate-45 bg-[#FF5B13] py-0.5 text-center text-[8px] text-white">PREMIUM</span><span className="block">Employee</span><span className="block text-[10px] font-medium text-[#667085]">Detailed calendar</span></button>
       </div>
 
+      {employeeNotice && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-5" onClick={()=>setEmployeeNotice(false)}><div role="dialog" aria-modal="true" aria-labelledby="employee-notice-title" className="w-full max-w-md rounded-[26px] bg-white p-7 shadow-xl" onClick={e=>e.stopPropagation()}><p className="text-xs font-bold uppercase tracking-widest text-[#FF5B13]">BandWhip Premium</p><h3 id="employee-notice-title" className="mt-3 text-xl font-extrabold">Join your company's calendar</h3><p className="mt-3 text-sm leading-6 text-[#667085]">Employee accounts are for teams whose employer has an active Detailed Calendar membership. Your employer must approve your access. Your individual account is free.</p><div className="mt-6 flex flex-wrap justify-end gap-2"><button type="button" className="rounded-xl border px-4 py-3 text-sm font-bold" onClick={()=>setEmployeeNotice(false)}>Back</button><Link href="/team?register=1" className="rounded-xl bg-[#FF5B13] px-4 py-3 text-sm font-bold text-white">Continue as employee</Link></div></div></div>}
       {accountType === "provider" && (
         <div className="mt-5">
           <p className="mb-2 text-[12px] font-bold uppercase tracking-wide text-[#667085]">
