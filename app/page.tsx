@@ -2054,6 +2054,7 @@ export default function Home() {
               <a href="#services">Services</a>
               <a href="#journey">How it works</a>
               <a href="#business">For businesses</a>
+              <Link href="/detailed-calendar" style={{color:"#D94A0B",fontWeight:800}}>Detailed calendar</Link>
             </nav>
             <div className="bw-nav-actions"><HomeAuthActions /></div>
             <details className="bw-mobile-nav">
@@ -2062,7 +2063,8 @@ export default function Home() {
                 <a href="/garages#garage-results">Find garages & towing</a>
                 <a href="#services">Services</a>
                 <a href="#journey">How it works</a>
-                <a href="#garages">For garages</a>
+                <a href="#business">For businesses</a>
+                <Link href="/detailed-calendar" style={{color:"#D94A0B",fontWeight:800}}>Detailed calendar</Link>
                 <Link href="/login">Log in</Link>
                 <Link href="/signup">Create an account</Link>
               </nav>
@@ -2305,7 +2307,7 @@ export default function Home() {
                 <span className="bw-eyebrow bw-eyebrow-light">FOR GARAGES & TOWING TEAMS</span>
                 <h2>Spend less time<br /><em>on the phone.</em><br />More time doing.</h2>
                 <p>Stay in control of your hours, your services and your appointments in one organized workspace. When an available slot is booked, everyone knows what&apos;s next.</p>
-                <Link className="bw-button bw-button-orange" href="/signup">List your business <span aria-hidden="true">↗</span></Link>
+                <div style={{display:"flex",flexWrap:"wrap",gap:12}}><Link className="bw-button bw-button-orange" href="/signup?next=%2Faccount%3Fview%3Dbusiness">List your garage or towing business <span aria-hidden="true">↗</span></Link><Link href="/detailed-calendar" className="bw-button" style={{color:"#fff",border:"1px solid #69717B"}}>Detailed calendar <span aria-hidden="true">↗</span></Link></div>
               </div>
               <div className="bw-calendar-demo">
                 <div className="bw-calendar-header"><div><small>YOUR WORKSPACE</small><strong>Capacity, made clearer.</strong></div><span className="bw-calendar-pill">Interactive preview</span></div>
@@ -2325,7 +2327,7 @@ export default function Home() {
         </section>
         <footer className="bw-footer">
           <div className="bw-shell">
-            <div className="bw-footer-top"><div><BrandLogo inverse /><p>Car care, made refreshingly simple.<br />Built for drivers and businesses in Québec.</p></div><nav aria-label="Footer navigation"><a href="/garages#garage-results">Explore providers</a><a href="#services">Services</a><a href="#journey">How it works</a><Link href="/signup">For businesses</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav></div>
+            <div className="bw-footer-top"><div><BrandLogo inverse /><p>Car care, made refreshingly simple.<br />Built for drivers and businesses in Québec.</p></div><nav aria-label="Footer navigation"><a href="/garages#garage-results">Explore providers</a><a href="#services">Services</a><a href="#journey">How it works</a><Link href="/#business">For businesses</Link><Link href="/detailed-calendar">Detailed calendar</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav></div>
             <div className="bw-footer-word" aria-hidden="true">BandWhip</div>
             <div className="bw-footer-bottom"><span>© {new Date().getFullYear()} BandWhip.</span><span>Montréal, Québec · Canada</span><a href="#find">Back to top ↑</a></div>
           </div>
