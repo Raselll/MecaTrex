@@ -1053,3 +1053,12 @@ body { background: var(--bw-cream); color:var(--bw-ink); font-family: Geist, Ari
 
 [data-provider-theme="towing"] [class~="hover:bg-[var(--bw-role-deep,#DD4E0D)]"]:hover {background-color:#E7B62D!important;color:#332500!important;}
 [data-provider-theme="towing"] [class~="hover:bg-[var(--bw-role-soft,#FFF1E8)]"]:hover {background-color:#FFF0B5!important;}
+
+
+/* Consistent press feedback for enabled controls, without implying a save succeeded. */
+@layer base {
+  :where(button:not(:disabled):not([aria-disabled="true"]), input[type="submit"]:not(:disabled), input[type="button"]:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary) { cursor: pointer; }
+  :where(button:disabled, input[type="submit"]:disabled, input[type="button"]:disabled, [role="button"][aria-disabled="true"]) { cursor: not-allowed; }
+}
+:where(button:not(:disabled):not([aria-disabled="true"]), input[type="submit"]:not(:disabled), input[type="button"]:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary):active { filter: brightness(.88); }
+:where(button, input[type="submit"], input[type="button"], [role="button"], summary):focus-visible { outline: 2px solid var(--portal-accent, #FF5B13); outline-offset: 3px; }
