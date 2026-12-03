@@ -36,7 +36,7 @@ export default function PremiumCalendar({providerId,hours,onRefresh}:{providerId
  const pickDate=(d:string)=>{if(!rangePick){setRangeStart(d);setRangeEnd(d);setRangePick(true);}else{setRangeStart(d<rangeStart?d:rangeStart);setRangeEnd(d<rangeStart?rangeStart:d);setRangePick(false);setMode("range");}};
  useEffect(()=>{if(open&&gridRef.current){const m=anchor===montrealDate()?minutes(clock(new Date().toISOString())):540;gridRef.current.scrollTop=Math.max(0,(m-visibleStart-120)*64/60);}},[open,mode,first,visibleStart]);
  const check=useCallback(async()=>{if(process.env.NODE_ENV==="development"){setAccess(true);return true;}const {data,error}=await db.from("premium_calendar_access").select("active_until").eq("provider_id",providerId).maybeSingle();const ok=!error&&!!data&&new Date(data.active_until).getTime()>Date.now();setAccess(ok);if(!ok)setOpen(false);return ok;},[db,providerId]);
- useEffect(()=>{void check();const timer=window.setInterval(()=>void check(),60000);return()=>window.clearInterval(timer)},[check]);
+ useEffect(()=>{void check().then(ok=>{if(ok&&new URLSearchParams(window.location.search).get("premium")==="1")setOpen(true)});const timer=window.setInterval(()=>void check(),60000);return()=>window.clearInterval(timer)},[check]);
  const refresh=useCallback(async()=>{
   if(!open||!access)return;
   setLoading(true);
