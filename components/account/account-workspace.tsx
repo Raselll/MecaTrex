@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
 import SuccessToasts from "./success-toasts";
 import BookingNotifications from "@/components/booking/booking-notifications";
 
-type Section = "overview" | "appointments" | "calendar" | "business" | "services" | "settings" | "earnings" | "finances" | "towing";
+type Section = "team" | "overview" | "appointments" | "calendar" | "business" | "services" | "settings" | "earnings" | "finances" | "towing";
 
 type Props = {
   kind: "client" | "provider";
@@ -13,6 +14,7 @@ type Props = {
   approved?: boolean;
   providerType?: "garage" | "towing";
   towingRequests?: ReactNode;
+  team?: ReactNode;
   overview?: ReactNode;
   appointments?: ReactNode;
   calendar?: ReactNode;
@@ -22,6 +24,7 @@ type Props = {
 };
 
 const descriptions: Record<Section, string> = {
+  team: "Manage employees and permissions.",
   overview: "Everything important, at a glance.",
   appointments: "Your upcoming and previous appointments.",
   calendar: "Your availability, bookings and opening hours.",
@@ -34,6 +37,7 @@ const descriptions: Record<Section, string> = {
 };
 
 const titles: Record<Section, string> = {
+  team: "Team",
   overview: "Overview",
   appointments: "My appointments",
   calendar: "Calendar & availability",
@@ -46,6 +50,7 @@ const titles: Record<Section, string> = {
 };
 
 const symbols: Record<Section, string> = {
+  team: "♟",
   overview: "⌂",
   appointments: "▦",
   calendar: "▦",
@@ -64,6 +69,7 @@ export default function AccountWorkspace({
   approved = false,
   providerType = "garage",
   towingRequests,
+  team,
   overview,
   appointments,
   calendar,
@@ -90,7 +96,7 @@ export default function AccountWorkspace({
 
   const sections: Section[] = kind === "client"
     ? ["overview", "appointments", "finances"]
-    : approved ? ["overview", "calendar", ...(towingRequests ? ["towing" as const] : []), "earnings", "business"] : ["overview"];
+    : approved ? ["overview", "calendar", ...(team ? ["team" as const] : []), ...(towingRequests ? ["towing" as const] : []), "earnings", "business"] : ["overview"];
 
   const navigationLabels: Partial<Record<Section, string>> = {
     appointments: "My bookings",
@@ -160,6 +166,7 @@ export default function AccountWorkspace({
                 </button>
               );
             })}
+          <Link href="/team" className="rounded-lg px-3 py-3 text-sm font-bold text-slate-600">Employee workspace ↗</Link>
           </nav>
         </aside>
 
@@ -197,6 +204,7 @@ export default function AccountWorkspace({
             {calendar}
           </div>
 
+          {team && <div hidden={view !== "team"} className="workspace-content">{team}</div>}
           {financials && (
             <div
               hidden={view !== (kind === "provider" ? "earnings" : "finances")}
