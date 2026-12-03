@@ -145,6 +145,8 @@ export default function SignupForm({
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const [businessAddress, setBusinessAddress] = useState("");
+  const [businessCity, setBusinessCity] = useState("");
+  const [businessProvince, setBusinessProvince] = useState("");
   const [businessPostalCode, setBusinessPostalCode] = useState("");
   const [businessNEQ, setBusinessNEQ] = useState("");
   const [businessPhone, setBusinessPhone] = useState("");
@@ -263,21 +265,25 @@ export default function SignupForm({
       );
 
       if (!response.ok) {
-        throw new Error("Could not verify the address.");
+        const failure = await response.json();
+        throw new Error(failure.error || "Could not verify the address.");
       }
 
       const result = (await response.json()) as AddressDetails;
 
       setBusinessAddress(result.streetAddress || suggestion.mainText);
+      setBusinessCity(result.city);
+      setBusinessProvince(result.province);
       setBusinessPostalCode(result.postalCode || "");
       setBusinessPlaceId(result.placeId);
       setBusinessLatitude(result.latitude ?? null);
       setBusinessLongitude(result.longitude ?? null);
-      setAddressMessage("✓ Address verified in Montreal.");
+      setAddressMessage("✓ Address verified in Quebec.");
       setSuggestions([]);
       setSessionToken(crypto.randomUUID());
-    } catch {
-      setAddressMessage("Please select a valid Montreal address.");
+    } catch (error) {
+      setAddressMessage(error instanceof Error ? error.message : "Select a valid Quebec address.");
+      setBusinessCity(""); setBusinessProvince("");
       setBusinessPlaceId("");
     } finally {
       setAddressLoading(false);
@@ -386,7 +392,20 @@ export default function SignupForm({
   function validateStep(index: number): string | null {
     const panel = formRef.current?.querySelector<HTMLElement>(`[data-signup-step="${index}"]`);
     const invalid = Array.from(panel?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("input, textarea, select") ?? []).find((field) => field.willValidate && !field.checkValidity());
-    if (invalid) return invalid.validationMessage || "Please complete the required fields.";
+    function flag(field: HTMLElement | null | undefined, message: string) {
+      if (field) {
+        field.setAttribute("aria-invalid", "true");
+        field.style.outline = "2px solid #DC2626";
+        field.style.outlineOffset = "2px";
+        window.requestAnimationFrame(() => { field.focus({preventScroll:true}); field.scrollIntoView({block:"center",behavior:"smooth"}); });
+      }
+      return message;
+    }
+    if (index === 2 && accountType === "provider" && !businessPlaceId) return flag(panel?.querySelector('[name="business_address"]'), "Select a verified street address in Quebec from the Google suggestions.");
+    if (invalid) {
+      const message = invalid.getAttribute("name") === "business_neq" ? "Enter a valid 10-digit Quebec enterprise number (NEQ)." : invalid.getAttribute("placeholder") === "Enter your custom service" ? "Enter your custom service or deselect Other service." : invalid.validationMessage || "Please complete the required fields.";
+      return flag(invalid, message);
+    }
     if (index === 1 && (!PHONE_REGEX.test(primaryPhone) || (secondaryPhone && !PHONE_REGEX.test(secondaryPhone)))) return "Enter a valid phone number (514-555-1234).";
     if (accountType === "provider") {
       if (index === 3 && (cropFile || !photo || !/^\d{10}$/.test(businessNEQ) || !PHONE_REGEX.test(businessPhone))) return "Add a valid business photo, NEQ and business phone.";
@@ -417,7 +436,7 @@ export default function SignupForm({
   }
 
   return (
-    <form ref={formRef} action={action} onSubmit={handleSubmit} noValidate className="mt-7">
+    <form ref={formRef} action={action} onSubmit={handleSubmit} onChangeCapture={event=>{const field=event.target as HTMLElement; if(field.getAttribute("aria-invalid")==="true"){field.removeAttribute("aria-invalid");field.style.outline="";field.style.outlineOffset="";setStepError("");}}} noValidate className="mt-7">
       <input type="hidden" name="next" value={next ?? ""} />
       <input type="hidden" name="account_type" value={accountType} />
       <input type="hidden" name="provider_type" value={providerType} />
@@ -455,7 +474,7 @@ export default function SignupForm({
         <div role="alert" className="mt-5 rounded-[13px] bg-[#FEF3F2] p-4 text-[13px] font-semibold text-[#B42318]">{stepError || state.error || hoursError || photoError}</div>
       )}
       <div data-signup-step="0" hidden={step !== 0} style={{ display: step === 0 ? undefined : "none" }} className="mt-6">
-      <div className="grid grid-cols-2 rounded-[16px] bg-[#F2F4F7] p-1">
+      <div className="grid grid-cols-3 rounded-[16px] bg-[#F2F4F7] p-1">
         {(["client", "provider"] as const).map((type) => (
           <button
             key={type}
@@ -471,6 +490,7 @@ export default function SignupForm({
             {type === "client" ? "Client" : "Service provider"}
           </button>
         ))}
+        <Link href="/team?register=1" className="rounded-[12px] px-4 py-3 text-center text-[13px] font-bold text-[#667085] hover:bg-white">Employee</Link>
       </div>
 
       {accountType === "provider" && (
@@ -507,7 +527,7 @@ export default function SignupForm({
         </div>
       )}
 
-      {accountType === "provider" && <div className="mt-6 rounded-[16px] border border-[#FF5B13]/40 bg-[#FFF1E8] p-4"><div className="flex items-center gap-3"><span className="text-[28px]" aria-hidden="true">🇨🇦</span><div><strong className="block text-[#101828]">Canada</strong><span className="text-sm text-[#667085]">Currently available in Montréal, Québec.</span></div><span className="ml-auto text-[#FF5B13]" aria-hidden="true">✓</span></div></div>}
+      {accountType === "provider" && <div className="mt-6 rounded-[16px] border border-[#FF5B13]/40 bg-[#FFF1E8] p-4"><div className="flex items-center gap-3"><span className="text-[28px]" aria-hidden="true">🇨🇦</span><div><strong className="block text-[#101828]">Canada</strong><span className="text-sm text-[#667085]">Currently available in Quebec, Canada.</span></div><span className="ml-auto text-[#FF5B13]" aria-hidden="true">✓</span></div></div>}
       </div>
 
       <div data-signup-step="1" hidden={step !== 1} style={{ display: step === 1 ? undefined : "none" }}>
@@ -577,11 +597,12 @@ export default function SignupForm({
                 value={businessAddress}
                 required
                 autoComplete="off"
-                placeholder="Start typing a Montreal address"
+                placeholder="Start typing a Quebec street address"
                 className={inputClass}
                 onChange={(event) => {
                   setBusinessAddress(event.target.value);
                   setBusinessPlaceId("");
+                  setBusinessCity(""); setBusinessProvince(""); setBusinessPostalCode("");
                   setBusinessLatitude(null);
                   setBusinessLongitude(null);
                   setSuggestions([]);
@@ -627,7 +648,7 @@ export default function SignupForm({
             )}
 
             {addressMessage && (
-              <p className="mt-2 text-[12px] text-[#FF5B13]">
+              <p className={`mt-2 text-[12px] ${businessPlaceId ? "text-green-700" : "text-red-700"}`}>
                 {addressMessage}
               </p>
             )}
@@ -637,14 +658,14 @@ export default function SignupForm({
             <TextField
               label="City"
               name="business_city"
-              value="Montreal"
+              value={businessCity}
               readOnly
               required
             />
             <TextField
               label="Province"
               name="business_province"
-              value="Quebec"
+              value={businessProvince}
               readOnly
               required
             />
@@ -652,9 +673,7 @@ export default function SignupForm({
               label="Postal code *"
               name="business_postal_code"
               value={businessPostalCode}
-              onChange={(event) =>
-                setBusinessPostalCode(event.target.value.toUpperCase())
-              }
+              readOnly
               required
             />
           </div>
