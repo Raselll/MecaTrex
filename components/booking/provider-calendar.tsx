@@ -11,6 +11,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { cancelGarageBooking } from "@/app/book/actions";
 import AvailabilityBoard from "./availability-board";
+import PremiumCalendar from "./premium-calendar";
 import VehicleVisitCard from "./vehicle-visit-card";
 import {
   BOOKING_CANCEL_LIMIT,
@@ -450,6 +451,7 @@ export default function ProviderCalendar({
         )}
 
         
+      {providerType === "garage" && <PremiumCalendar providerId={providerId} hours={savedHours} onRefresh={() => refresh()} />}
       {(
         <AvailabilityBoard
           providerId={providerId}
