@@ -27,7 +27,7 @@ export default async function SignupPage({
           <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-[#FF5B13]">Join BandWhip</p>
           <h1 className="mt-2 text-[20px] font-bold tracking-[-0.02em] text-[#101828]">Create your account.</h1>
           <p className="mt-2 text-[14px] leading-6 text-[#667085]">
-            Book vehicle services as a client, or join BandWhip as a garage or towing provider.
+            Book vehicle services, register your business, or join your employer as an employee.
           </p>
 
           <SignupForm error={params.error} next={params.next} />
