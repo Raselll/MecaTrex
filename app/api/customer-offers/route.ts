@@ -13,9 +13,9 @@ export async function POST(req:NextRequest){
  const {data:provider}=await admin.from("service_providers").select("id,owner_id,provider_type,status,is_removed,booking_suspended,business_name,address_line1,city,province,postal_code,public_email,public_phone").eq("id",providerId).eq("owner_id",user.id).maybeSingle();
  if(!provider||provider.status!=="approved"||provider.is_removed||provider.booking_suspended)return fail("Unauthorized provider.",403);
  const {data:history,error:historyError}=provider.provider_type==="garage"?await admin.from("garage_bookings").select("id,booking_visits!inner(client_picked_up_at)").eq("provider_id",providerId).eq("client_id",clientId).eq("status","confirmed").not("booking_visits.client_picked_up_at","is",null).limit(1):await admin.from("towing_requests").select("id").eq("towing_provider_id",providerId).eq("client_id",clientId).eq("status","accepted").limit(1);
- if(historyError||!history?.length)return fail("No eligible customer relationship.",403);
- const {data:consent}=await admin.from("customer_offer_preferences").select("enabled,unsubscribe_token").eq("client_id",clientId).maybeSingle();
- if(!consent?.enabled)return fail("This customer has not opted in to promotional emails.",403);
+ if(historyError)return fail("Unable to verify customer relationship.",503);
+ const {data:consent}=await admin.from("customer_offer_preferences").select("enabled,marketplace_enabled,unsubscribe_token").eq("client_id",clientId).maybeSingle();
+ if(!(history?.length ? consent?.enabled : consent?.marketplace_enabled))return fail("This customer has not opted in to promotional emails.",403);
  const {data:customer}=await admin.from("profiles").select("email,first_name,last_name,account_type").eq("id",clientId).maybeSingle();
  if(!customer?.email||customer.account_type!=="client")return fail("Customer email unavailable.",404);
  const site=process.env.NEXT_PUBLIC_SITE_URL?.trim();if(!site)return fail("Public site URL must be configured for unsubscribe links.",503);
