@@ -47,6 +47,10 @@ export default async function LoginPage({
     }
 
     if (!isAdminLogin) {
+      if ((!next || next === "/account") && profile?.account_type === "client") {
+        const { data: workspaces } = await supabase.rpc("bw_team_action", {action:"workspaces",payload:{}});
+        if ((Array.isArray(workspaces) && workspaces.length > 0) || user.user_metadata?.employee_workspace === true) redirect("/team");
+      }
       redirect(next === "/account?view=calendar&premium=1" || next === "/account?view=business" ? next : "/account");
     }
 
