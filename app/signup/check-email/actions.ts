@@ -106,7 +106,7 @@ export async function resendConfirmation(
   const nextValue =
     cookieStore.get(NEXT_COOKIE)?.value ?? "/account";
 
-  const safeNext =
+  const safeNext = nextValue === "/team" ? "/team" :
     nextValue.startsWith("/book/") &&
     !nextValue.startsWith("//") &&
     !nextValue.includes("\\")
