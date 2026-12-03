@@ -27,3 +27,16 @@ export async function POST(req:NextRequest){
  return NextResponse.json({ok:true});
  }catch{return fail("Unable to send offer.",500);}
 }
+
+export async function GET(req:NextRequest){
+ const fail=(error:string,status:number)=>NextResponse.json({error},{status});
+ const db=await createClient();const {data:{user}}=await db.auth.getUser();const admin=createDispatchAdminClient();
+ if(!user||!admin)return fail("Sign in first.",403);
+ const providerId=req.nextUrl.searchParams.get("providerId");
+ const {data:provider}=await admin.from("service_providers").select("id,status,is_removed,booking_suspended").eq("id",providerId).eq("owner_id",user.id).maybeSingle();
+ if(!provider||provider.status!=="approved"||provider.is_removed||provider.booking_suspended)return fail("Unauthorized provider.",403);
+ const page=Math.min(10000,Math.max(0,Math.floor(Number(req.nextUrl.searchParams.get("page"))||0)));
+ const {data,error}=await admin.from("customer_offer_preferences").select("client_id").eq("marketplace_enabled",true).order("client_id").range(page*50,page*50+49);
+ if(error)return fail("Audience unavailable.",503);
+ return NextResponse.json({recipients:(data??[]).map(row=>({id:row.client_id})),hasMore:data?.length===50},{headers:{"Cache-Control":"no-store"}});
+}
