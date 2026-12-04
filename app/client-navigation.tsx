@@ -62,6 +62,19 @@ export default function ClientNavigation() {
     };
   }, [router,pathname]);
 
+  useEffect(()=>{
+    const pendingFeedback=new Map<HTMLElement,number>();
+    function acknowledge(event:MouseEvent){
+      const target=event.target instanceof Element?event.target.closest<HTMLElement>('button, input[type="submit"], input[type="button"], [role="button"], summary, a.bw-button'):null;
+      if(!target||target.matches(':disabled,[aria-disabled="true"]'))return;
+      const previous=pendingFeedback.get(target);
+      if(previous!==undefined)window.clearTimeout(previous);
+      target.setAttribute("data-bw-pressed","true");
+      pendingFeedback.set(target,window.setTimeout(()=>{target.removeAttribute("data-bw-pressed");pendingFeedback.delete(target)},450));
+    }
+    document.addEventListener("click",acknowledge,true);
+    return()=>{document.removeEventListener("click",acknowledge,true);pendingFeedback.forEach((timer,target)=>{window.clearTimeout(timer);target.removeAttribute("data-bw-pressed")})};
+  },[]);
   return flight ? <div aria-hidden="true" className="bw-flight-overlay" style={{position:"fixed",inset:0,zIndex:9999,pointerEvents:"auto",overflow:"hidden"}}>
     <style>{`@keyframes bwFlightVeilIn{from{opacity:0}to{opacity:1}}@keyframes bwFlightLogoIn{0%{transform:translate(var(--dx),var(--dy)) scale(.2)}48%{transform:translate(0,0) scale(.85)}100%{transform:scale(1.65)}}@keyframes bwFlightVeilOut{from{opacity:1}to{opacity:0}}@keyframes bwFlightLogoOut{0%{transform:scale(1.65);opacity:1}25%{transform:scale(2.05);opacity:1}100%{transform:scale(3.5);opacity:0}}@keyframes bwFlightRing{0%{transform:scale(1.4);opacity:0}20%{opacity:.85}100%{transform:scale(5);opacity:0}}`}</style>
     <div key={burst?"reveal":"cover"} style={{position:"absolute",inset:0,background:"white",animation:burst?"bwFlightVeilOut 480ms ease both":"bwFlightVeilIn 280ms ease both"}} onAnimationEnd={()=>{if(burst){timers.current.forEach(window.clearTimeout);timers.current=[];pending.current=false;setFlight(null);setBurst(false);}}}/>
