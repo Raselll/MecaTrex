@@ -4,6 +4,7 @@ import BrandLogo from "@/components/brand/bandwhip-logo";
 import Link from "next/link";
 import HomeAuthActions from "@/components/home/home-auth-actions";
 import WhenPicker from "@/components/home/when-picker";
+import SeasonalOffers from "@/components/home/seasonal-offers";
 import BrandMarquee from "@/components/home/brand-marquee";
 import BookingPhoneShowcase from "@/components/home/booking-phone-showcase";
 import GarageDashboardStory from "@/components/home/garage-dashboard-story";
@@ -2054,7 +2055,7 @@ export default function Home() {
               <a href="#services">Services</a>
               <a href="#journey">How it works</a>
               <a href="#business">For businesses</a>
-              <Link href="/detailed-calendar" style={{color:"#D94A0B",fontWeight:800}}>Detailed calendar</Link>
+              <Link href="/detailed-calendar" style={{color:"#D94A0B",fontWeight:800}}>Detailed calendar</Link><Link href="/promotions" style={{color:"#D94A0B",fontWeight:800}}>Promotions</Link>
             </nav>
             <div className="bw-nav-actions"><HomeAuthActions /></div>
             <details className="bw-mobile-nav">
@@ -2064,7 +2065,7 @@ export default function Home() {
                 <a href="#services">Services</a>
                 <a href="#journey">How it works</a>
                 <a href="#business">For businesses</a>
-                <Link href="/detailed-calendar" style={{color:"#D94A0B",fontWeight:800}}>Detailed calendar</Link>
+                <Link href="/detailed-calendar" style={{color:"#D94A0B",fontWeight:800}}>Detailed calendar</Link><Link href="/promotions" style={{color:"#D94A0B",fontWeight:800}}>Promotions</Link>
                 <Link href="/login">Log in</Link>
                 <Link href="/signup">Create an account</Link>
               </nav>
@@ -2226,6 +2227,7 @@ export default function Home() {
 
         {/* CONTINUOUS BRAND STORY + MOBILE PRODUCT EXPERIENCE */}
         <BrandMarquee />
+        <SeasonalOffers />
         <BookingPhoneShowcase />
 
         {/* SERVICES */}
@@ -2327,7 +2329,7 @@ export default function Home() {
         </section>
         <footer className="bw-footer">
           <div className="bw-shell">
-            <div className="bw-footer-top"><div><BrandLogo inverse /><p>Car care, made refreshingly simple.<br />Built for drivers and businesses in Québec.</p></div><nav aria-label="Footer navigation"><a href="/garages#garage-results">Explore providers</a><a href="#services">Services</a><a href="#journey">How it works</a><Link href="/#business">For businesses</Link><Link href="/detailed-calendar">Detailed calendar</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav></div>
+            <div className="bw-footer-top"><div><BrandLogo inverse /><p>Car care, made refreshingly simple.<br />Built for drivers and businesses in Québec.</p></div><nav aria-label="Footer navigation"><a href="/garages#garage-results">Explore providers</a><a href="#services">Services</a><a href="#journey">How it works</a><Link href="/#business">For businesses</Link><Link href="/detailed-calendar">Detailed calendar</Link><Link href="/promotions" style={{color:"#D94A0B",fontWeight:800}}>Promotions</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav></div>
             <div className="bw-footer-word" aria-hidden="true">BandWhip</div>
             <div className="bw-footer-bottom"><span>© {new Date().getFullYear()} BandWhip.</span><span>Montréal, Québec · Canada</span><a href="#find">Back to top ↑</a></div>
           </div>
