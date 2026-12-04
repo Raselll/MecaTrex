@@ -15,7 +15,7 @@ export default function BrandMarquee() {
   const [day,setDay]=useState("");
   useEffect(()=>{const update=()=>setDay(montrealDate());update();const timer=window.setInterval(update,60000);return()=>window.clearInterval(timer)},[]);
   const live=day?activeCampaigns(day):[];
-  const items=[...messages,...live.map(c=>"SPONSORED · "+c.garage+" · "+c.banner)];
+  const items=[...messages,...live.filter(c=>c.banner).map(c=>"SPONSORED · "+c.garage+" · "+c.banner)];
   const continuousMessages=Array.from({length:5},(_,repeat)=>items.map((message,index)=>({message,key:repeat+"-"+index}))).flat();
   return (
     <div
