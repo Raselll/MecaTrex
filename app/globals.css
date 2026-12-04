@@ -1062,3 +1062,8 @@ body { background: var(--bw-cream); color:var(--bw-ink); font-family: Geist, Ari
 }
 :where(button:not(:disabled):not([aria-disabled="true"]), input[type="submit"]:not(:disabled), input[type="button"]:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary):active { filter: brightness(.88); }
 :where(button, input[type="submit"], input[type="button"], [role="button"], summary):focus-visible { outline: 2px solid var(--portal-accent, #FF5B13); outline-offset: 3px; }
+
+/* Shared press acknowledgement, not an operation-success indicator. */
+[data-bw-pressed="true"] { outline: 2px solid var(--bw-role-accent,#FF5B13) !important; outline-offset: 2px; filter: brightness(.91); }
+@media (min-width: 1101px) { .bw-desktop-nav {gap:clamp(12px,1.35vw,22px);} .bw-nav-inner {gap:20px;} }
+@media (min-width:851px) and (max-width:1100px) { .bw-desktop-nav {display:none;} .bw-mobile-nav {display:block;} .bw-nav-actions {margin-left:auto;} .bw-mobile-nav summary {display:flex;flex-direction:column;gap:5px;padding:13px;cursor:pointer;border-radius:10px;background:#f8f7f4;list-style:none;} .bw-mobile-nav summary span {width:18px;height:2px;background:#17191d;border-radius:2px;} .bw-mobile-nav nav {position:absolute;right:0;top:calc(100% + 12px);width:245px;background:white;border:1px solid #eee;border-radius:13px;padding:13px;display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 55px #0002;} .bw-mobile-nav nav a {padding:8px;font-size:13px;} }
