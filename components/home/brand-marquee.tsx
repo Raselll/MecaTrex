@@ -1,3 +1,7 @@
+"use client";
+import {useEffect,useState} from "react";
+import {activeCampaigns} from "@/lib/business-offers";
+import {montrealDate} from "@/lib/booking";
 const messages = [
   "COMPARE LISTED PRICES",
   "CHOOSE YOUR TIME",
@@ -7,17 +11,17 @@ const messages = [
   "YOUR CAR, SORTED",
 ] as const;
 
-// Identical long sequences make the loop seamless across viewport sizes.
-const continuousMessages = Array.from({ length: 5 }, (_, repeat) =>
-  messages.map((message) => ({ message, key: `${repeat}-${message}` }))
-).flat();
-
 export default function BrandMarquee() {
+  const [day,setDay]=useState("");
+  useEffect(()=>{const update=()=>setDay(montrealDate());update();const timer=window.setInterval(update,60000);return()=>window.clearInterval(timer)},[]);
+  const live=day?activeCampaigns(day):[];
+  const items=[...messages,...live.map(c=>"SPONSORED · "+c.garage+" · "+c.banner)];
+  const continuousMessages=Array.from({length:5},(_,repeat)=>items.map((message,index)=>({message,key:repeat+"-"+index}))).flat();
   return (
     <div
       className="bw-marquee"
       role="img"
-      aria-label="BandWhip: compare listed prices, choose your time, book instantly, garages and towing"
+      aria-label={items.join(" · ")}
     >
       <div className="bw-marquee-track" aria-hidden="true">
         {[0, 1].map((copy) => (
